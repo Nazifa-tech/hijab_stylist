@@ -51,8 +51,7 @@ function showTip(msg) {
 }
 
 // Step 1: Upload
-async function handleUpload() {
-  const file=document.getElementById('photo-input').files?.[0];
+async function doUpload(file) {
   if (!file) return;
   const check=checkPhoto(file);
   if (check&&!check.ok){showTip(check.tip);return;}
@@ -63,7 +62,23 @@ async function handleUpload() {
     showScreen('confirm');state.step=2;
   }catch{showTip('Could not read colours.');}
 }
-document.getElementById('upload-button')?.addEventListener('click',handleUpload);
+
+// Gallery button triggers the file picker
+document.getElementById('upload-button')?.addEventListener('click',()=>{
+  document.getElementById('photo-input').click();
+});
+document.getElementById('photo-input')?.addEventListener('change',(e)=>{
+  doUpload(e.target.files?.[0]);
+  e.target.value = '';
+});
+document.getElementById('camera-button')?.addEventListener('click',()=>{
+  document.getElementById('camera-input').click();
+});
+document.getElementById('camera-input')?.addEventListener('change',(e)=>{
+  doUpload(e.target.files?.[0]);
+  // Reset so the same file can be picked again
+  e.target.value = '';
+});
 
 // Step 2: Confirm colours
 function renderConfirmScreen(colours) {
@@ -137,6 +152,10 @@ function updateModelPreview() {
 }
 
 // Favourites
+function updateFavBadge() {
+  const badge = document.getElementById('fav-badge');
+  if (badge) badge.textContent = getFavourites().length;
+}
 function renderFavourites(){
   const favs=getFavourites();
   const c=document.getElementById('favourites-list');
@@ -179,10 +198,12 @@ document.addEventListener('click',e=>{
   else if (t.matches('.fav-btn')){
     const hex=t.dataset.hex,oid=getOutfitId();
     if (isFavourite(oid,hex)) removeFavourite(oid,hex); else saveFavourite(oid,hex);
+    updateFavBadge();
     renderRecsScreen();
   }else if (t.matches('.reject-btn')){
     const hex=t.dataset.hex,oid=getOutfitId();
     if (isRejected(oid,hex)) removeRejection(oid,hex); else saveRejection(oid,hex);
+    updateFavBadge();
     renderRecsScreen();
   }else if (t.matches('.view-more-btn')){state.showCount=state.showCount<state.suggestions.length?state.showCount+2:3;renderRecsScreen();}
   else if (t.closest('.suggestion') && t.closest('.suggestion').dataset.hex && !t.closest('.suggestion-actions')){
@@ -194,7 +215,7 @@ document.addEventListener('click',e=>{
   }else if (t.matches('.anim-btn')){
     document.querySelectorAll('.anim-btn').forEach(b=>b.classList.toggle('active',b===t));
     animator.setState(t.dataset.state);
-  }else if (t.matches('.fav-remove')){removeFavourite(t.dataset.outfit,t.dataset.hex);renderFavourites();}
+  }else if (t.matches('.fav-remove')){removeFavourite(t.dataset.outfit,t.dataset.hex);updateFavBadge();renderFavourites();}
 });
 
 // Init

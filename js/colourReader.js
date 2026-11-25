@@ -54,15 +54,22 @@ function sampleImage(img) {
   const imageData = ctx.getImageData(0, 0, w, h);
   const pixels = imageData.data;
   const colours = [];
+  const cx = w / 2, cy = h / 2;
+  const maxDist = Math.sqrt(cx*cx + cy*cy);
 
-  for (let i = 0; i < pixels.length; i += 4) {
-    const r = pixels[i];
-    const g = pixels[i + 1];
-    const b = pixels[i + 2];
-    const a = pixels[i + 3];
-    // Skip near-transparent pixels
-    if (a < 128) continue;
-    colours.push({ r, g, b });
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const r = pixels[i];
+      const g = pixels[i + 1];
+      const b = pixels[i + 2];
+      const a = pixels[i + 3];
+      if (a < 128) continue;
+      // Center-weight: pixels closer to centre contribute more
+      const dist = Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+      const weight = 1 + 3 * Math.max(0, 1 - dist / maxDist);
+      colours.push({ r, g, b, weight });
+    }
   }
 
   return colours;
@@ -75,21 +82,22 @@ function binColours(colours) {
   const bins = [];
 
   for (const c of colours) {
+    const w = c.weight || 1;
     let found = false;
     for (const bin of bins) {
       if (colourDistance(c, bin.colour) < BIN_EPSILON) {
         // Merge into this bin (weighted average)
-        const total = bin.count + 1;
-        bin.colour.r = Math.round((bin.colour.r * bin.count + c.r) / total);
-        bin.colour.g = Math.round((bin.colour.g * bin.count + c.g) / total);
-        bin.colour.b = Math.round((bin.colour.b * bin.count + c.b) / total);
-        bin.count++;
+        const total = bin.count + w;
+        bin.colour.r = Math.round((bin.colour.r * bin.count + c.r * w) / total);
+        bin.colour.g = Math.round((bin.colour.g * bin.count + c.g * w) / total);
+        bin.colour.b = Math.round((bin.colour.b * bin.count + c.b * w) / total);
+        bin.count = total;
         found = true;
         break;
       }
     }
     if (!found) {
-      bins.push({ colour: { r: c.r, g: c.g, b: c.b }, count: 1 });
+      bins.push({ colour: { r: c.r, g: c.g, b: c.b }, count: w });
     }
   }
 
