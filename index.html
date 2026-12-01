@@ -31,7 +31,7 @@
     <p>Something went wrong loading the app. Please try refreshing the page. If the problem persists, check that the site is being served from a web server (not opened as a local file).</p>
   </div>
   <header>
-    <a class="logo-area" href="index.html" aria-label="Hijab Stylist home">
+    <a class="logo-area" href="index.html" aria-label="Hijab Stylist home" title="Back to home">
       <svg class="logo-leaf" viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
         <path d="M18 4 C20 12 24 16 30 18 C24 20 20 24 18 32 C16 24 12 20 6 18 C12 16 16 12 18 4Z"
               fill="currentColor" opacity="0.85"/>
@@ -42,7 +42,7 @@
     <nav>
       <button id="theme-toggle" class="icon-btn" title="Toggle theme">🌓</button>
       <button id="nav-back" class="icon-btn">← Back</button>
-      <button id="nav-favourites" class="icon-btn">♥ <span id="fav-badge" class="fav-badge">0</span></button>
+      <button id="nav-favourites" class="icon-btn" title="View your saved favourites">♥ <span id="fav-badge" class="fav-badge">0</span></button>
     </nav>
   </header>
 
@@ -88,16 +88,16 @@
   <section id="screen-recs">
     <h2>Pick a recommendation</h2>
     <div id="model-area">
-      <button id="rotate-left" class="rotate-btn">◀</button>
+      <button id="rotate-left" class="rotate-btn" title="Rotate model left">◀</button>
       <canvas id="model-canvas" width="200" height="340"></canvas>
-      <button id="rotate-right" class="rotate-btn">▶</button>
+      <button id="rotate-right" class="rotate-btn" title="Rotate model right">▶</button>
       <img id="photo-preview" src="" alt="Your outfit">
     </div>
     <div id="anim-controls">
-      <button class="anim-btn active" data-state="idle">Idle</button>
-      <button class="anim-btn" data-state="walk">Walk</button>
-      <button class="anim-btn" data-state="turn">Turn</button>
-      <button class="anim-btn" data-state="pose">Pose</button>
+      <button class="anim-btn active" data-state="idle" title="Standing pose with natural blinking">Idle</button>
+      <button class="anim-btn" data-state="walk" title="Walking animation with sway">Walk</button>
+      <button class="anim-btn" data-state="turn" title="Spin through front, side, back views">Turn</button>
+      <button class="anim-btn" data-state="pose" title="Show different fashion poses">Pose</button>
     </div>
     <div id="suggestion-buttons"></div>
   </section>

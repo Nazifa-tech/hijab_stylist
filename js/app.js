@@ -51,7 +51,8 @@ function showTip(msg) {
 }
 
 // Step 1: Upload
-async function doUpload(file) {
+async function handleUpload() {
+  const file=document.getElementById('photo-input').files?.[0];
   if (!file) return;
   const check=checkPhoto(file);
   if (check&&!check.ok){showTip(check.tip);return;}
@@ -62,23 +63,7 @@ async function doUpload(file) {
     showScreen('confirm');state.step=2;
   }catch{showTip('Could not read colours.');}
 }
-
-// Gallery button triggers the file picker
-document.getElementById('upload-button')?.addEventListener('click',()=>{
-  document.getElementById('photo-input').click();
-});
-document.getElementById('photo-input')?.addEventListener('change',(e)=>{
-  doUpload(e.target.files?.[0]);
-  e.target.value = '';
-});
-document.getElementById('camera-button')?.addEventListener('click',()=>{
-  document.getElementById('camera-input').click();
-});
-document.getElementById('camera-input')?.addEventListener('change',(e)=>{
-  doUpload(e.target.files?.[0]);
-  // Reset so the same file can be picked again
-  e.target.value = '';
-});
+document.getElementById('upload-button')?.addEventListener('click',handleUpload);
 
 // Step 2: Confirm colours
 function renderConfirmScreen(colours) {
@@ -126,7 +111,7 @@ function renderRecsScreen() {
   const oid=getOutfitId();
   const all = state.suggestions;
   const visible = all.slice(0, state.showCount);
-  let html = '<h3 class="styles-heading">Styles for you</h3>';
+  let html = '<h3 class=\"styles-heading\">Styles for you</h3><p class=\"swatch-hint\">💡 Tap any colour square to see it on the model</p>';
   html += visible.map(s=>{
     const fav=isFavourite(oid,s.hex),rej=isRejected(oid,s.hex);
     return `<div class="suggestion" data-hex="${s.hex}"><button class="suggestion-swatch" style="background:${s.hex}"></button><div class="suggestion-info"><p class="suggestion-reason">${s.reason}</p><p class="suggestion-tip"><strong>Tip:</strong> ${s.styleTip.text}</p></div><div class="suggestion-actions"><button class="fav-btn${fav?' active':''}" data-hex="${s.hex}">♥</button><button class="reject-btn${rej?' active':''}" data-hex="${s.hex}">✕</button></div></div>`;
@@ -152,10 +137,6 @@ function updateModelPreview() {
 }
 
 // Favourites
-function updateFavBadge() {
-  const badge = document.getElementById('fav-badge');
-  if (badge) badge.textContent = getFavourites().length;
-}
 function renderFavourites(){
   const favs=getFavourites();
   const c=document.getElementById('favourites-list');
@@ -198,12 +179,10 @@ document.addEventListener('click',e=>{
   else if (t.matches('.fav-btn')){
     const hex=t.dataset.hex,oid=getOutfitId();
     if (isFavourite(oid,hex)) removeFavourite(oid,hex); else saveFavourite(oid,hex);
-    updateFavBadge();
     renderRecsScreen();
   }else if (t.matches('.reject-btn')){
     const hex=t.dataset.hex,oid=getOutfitId();
     if (isRejected(oid,hex)) removeRejection(oid,hex); else saveRejection(oid,hex);
-    updateFavBadge();
     renderRecsScreen();
   }else if (t.matches('.view-more-btn')){state.showCount=state.showCount<state.suggestions.length?state.showCount+2:3;renderRecsScreen();}
   else if (t.closest('.suggestion') && t.closest('.suggestion').dataset.hex && !t.closest('.suggestion-actions')){
@@ -215,7 +194,7 @@ document.addEventListener('click',e=>{
   }else if (t.matches('.anim-btn')){
     document.querySelectorAll('.anim-btn').forEach(b=>b.classList.toggle('active',b===t));
     animator.setState(t.dataset.state);
-  }else if (t.matches('.fav-remove')){removeFavourite(t.dataset.outfit,t.dataset.hex);updateFavBadge();renderFavourites();}
+  }else if (t.matches('.fav-remove')){removeFavourite(t.dataset.outfit,t.dataset.hex);renderFavourites();}
 });
 
 // Init
